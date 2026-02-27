@@ -12,9 +12,13 @@ public class KnowledgeDto
 
     public string Content { get; set; } = string.Empty;
 
-    public string Category { get; set; } = string.Empty;
 
     public DateTime CreatedAt { get; set; }
 
     public string CreatedBy { get; set; } = string.Empty;
+
+    public string Summary { get; set; } = string.Empty;
+    public string Category { get; set; } = "General"; // e.g., Sales, Logistics, Technical
+    public DateTime LastUpdated { get; set; } = DateTime.UtcNow;
+   
 }

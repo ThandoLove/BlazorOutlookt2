@@ -1,5 +1,53 @@
-﻿<h3>Login</h3>
+﻿@page "/login"
+@using SageX3OutlookApplication.Interfaces
+@inject ISageAuthService AuthService
+@inject NavigationManager Nav
+
+<div class="container p-4 text-center">
+    <img src="images/sage-logo.png" alt="Sage" style="width: 100px;" class="mb-4" />
+    <h4 class="mb-4">Sage X3 Login</h4>
+
+    <div class="card p-3 shadow-sm border-0">
+        <div class="mb-3 text-start">
+            <label class="form-label small">Username</label>
+            <input type="text" class="form-control" @bind="_username" />
+        </div>
+        <div class="mb-3 text-start">
+            <label class="form-label small">Password</label>
+            <input type="password" class="form-control" @bind="_password" />
+        </div>
+
+        @if (!string.IsNullOrEmpty(_error))
+        {
+            <div class="alert alert-danger small p-2">@_error</div>
+        }
+
+        <button class="btn btn-primary w-100 py-2" @onclick="HandleLogin" disabled="@_loading">
+            @if (_loading)
+            {
+                <span class="spinner-border spinner-border-sm"></span>
+            }
+            else
+            {
+
+                <span>Connect to Sage</span>
+            }
+        </button>
+    </div>
+</div>
 
 @code {
+    private string _username = "";
+    private string _password = "";
+    private string? _error;
+    private bool _loading;
 
+    private async Task HandleLogin()
+    {
+        _loading = true;
+        var result = await AuthService.AuthenticateAsync(_username, _password);
+        if (result != null) Nav.NavigateTo("/");
+        else _error = "Invalid Sage credentials.";
+        _loading = false;
+    }
 }

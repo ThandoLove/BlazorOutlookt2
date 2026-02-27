@@ -1,7 +1,19 @@
 ﻿@page "/"
+@inject NavigationManager Nav
+
 
 <PageTitle>Home</PageTitle>
 
 <h1>Hello, world!</h1>
 
 Welcome to your new app.
+
+
+@code {
+    protected override void OnInitialized()
+    {
+        // This ensures that as soon as the Iframe loads '/',
+        // it instantly jumps to the contact checking logic.
+        Nav.NavigateTo("check-contact");
+    }
+}

@@ -2,32 +2,74 @@
 @using SageX3OutlookApplication.DTOs
 @using SageX3OutlookWeb1.Apiservices
 @inject IApiClient ApiClient
+@inject IJSRuntime JS
 
-<h3>Knowledge Base</h3>
-
-@if (_loading)
-{
-    <p>Loading...</p>
-}
-else
-{
-    <div class="row">
-        @foreach (var item in _knowledge)
-        {
-            <KnowledgeCard Knowledge="item" />
-        }
+<div class="p-3">
+    <!-- Header -->
+    <div class="d-flex align-items-center mb-3">
+        <a href="/dashboard" class="btn btn-sm btn-link p-0 me-2"><i class="bi bi-arrow-left"></i></a>
+        <h6 class="fw-bold m-0">Sage X3 Knowledge Base</h6>
     </div>
-}
+
+    @if (_loading)
+    {
+        <div class="text-center mt-5">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="small text-muted mt-2">Scanning Sage X3 Documentation...</p>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-light border small py-2 mb-3">
+            <i class="bi bi-info-circle me-2 text-primary"></i>
+            <span>Context: <strong>@_searchQuery</strong></span>
+        </div>
+
+        @if (!_knowledge.Any())
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-book text-muted" style="font-size: 2rem;"></i>
+                <p class="text-muted small mt-2">No matching Sage guides found.</p>
+            </div>
+        }
+        else
+        {
+            <div class="row g-2">
+                @foreach (var item in _knowledge)
+                {
+                    <div class="col-12">
+                        @* Using your specific KnowledgeCard component *@
+                        <KnowledgeCard Knowledge="item" />
+                    </div>
+                }
+            </div>
+        }
+    }
+</div>
 
 @code {
     private List<KnowledgeDto> _knowledge = new();
     private bool _loading = true;
+    private string _searchQuery = "Fetching email context...";
 
     protected override async Task OnInitializedAsync()
     {
-        // Added 'default' to match the updated IApiClient signature
-        _knowledge = await ApiClient.GetKnowledgeAsync(default);
-        _loading = false;
+        try
+        {
+            // 1. Get the subject from your JS Bridge
+            _searchQuery = await JS.InvokeAsync<string>("sageInterop.getEmailSubject");
+
+            // 2. Fetch from your actual API Client
+            _knowledge = await ApiClient.GetKnowledgeAsync(default);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Knowledge Load Error: {ex.Message}");
+            _searchQuery = "General Assistance";
+        }
+        finally
+        {
+            _loading = false;
+        }
     }
 }
-

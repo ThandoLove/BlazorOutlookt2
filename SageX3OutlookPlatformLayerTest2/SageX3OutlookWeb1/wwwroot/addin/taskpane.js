@@ -107,3 +107,11 @@ window.addEventListener("message", (event) => {
     }
 }, false);
 
+/**
+ * 5. BLAZOR IFRAME BRIDGE
+ * These lines allow the Blazor app inside the iframe to call the 
+ * parent window functions directly.
+ */
+window.getSenderInfo = () => window.sageInterop.getSenderInfo();
+window.getEmailSubject = () => window.sageInterop.getEmailSubject();
+

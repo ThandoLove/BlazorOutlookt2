@@ -7,5 +7,6 @@ public enum ActivityType
     Updated,
     Deleted,
     Viewed,
-    Integration
+    Integration,
+    Other
 }

@@ -35,8 +35,13 @@ public class KnowledgeService : IKnowledgeService
         return entities.Select(e => new KnowledgeDto { Id = e.Id, Title = e.Title }).ToList();
     }
 
-    public Task CreateKnowledgeAsync(CreateKnowledgeRequest request)
+    public async Task CreateKnowledgeAsync(CreateKnowledgeRequest request)
     {
-        throw new NotImplementedException();
+        var entity = new Knowledge
+        {
+            Title = request.Title,
+            Content = request.Content
+        };
+        await _repository.AddAsync(entity);
     }
 }

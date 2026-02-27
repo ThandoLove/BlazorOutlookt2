@@ -1,5 +1,68 @@
-﻿<h3>Contacts</h3>
+﻿@page "/contacts"
+@using SageX3OutlookApplication.Interfaces
+@using SageX3OutlookApplication.DTOs
+@inject IContactService ContactService
+
+<div class="p-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="fw-bold m-0">Sage X3 Contacts</h6>
+        <a href="/" class="btn btn-sm btn-outline-primary">+ New</a>
+    </div>
+
+    <!-- 1. PLACED THE SEARCH COMPONENT HERE -->
+    <ContactSearchComponent OnSearchChanged="FilterContacts" />
+
+    @if (_contacts == null)
+    {
+        <div class="text-center mt-5"><div class="spinner-border text-primary"></div></div>
+    }
+    else if (!_filteredContacts.Any())
+    {
+        <div class="text-center py-4 text-muted small">No contacts match your search.</div>
+    }
+    else
+    {
+        <!-- 2. CHANGED LOOP TO USE _filteredContacts -->
+        @foreach (var contact in _filteredContacts)
+        {
+            <div class="card mb-2 border-0 shadow-sm p-2">
+                <div class="d-flex justify-content-between">
+                    <strong>@contact.FullName</strong>
+                    <span class="badge bg-light text-dark border small">@contact.ServerName</span>
+                </div>
+                <small class="text-muted">@contact.Email</small>
+            </div>
+        }
+    }
+</div>
 
 @code {
+    private List<ContactDto>? _contacts;
+    private List<ContactDto> _filteredContacts = new();
 
+    protected override async Task OnInitializedAsync()
+    {
+        _contacts = await ContactService.GetAllAsync();
+        _filteredContacts = _contacts ?? new();
+    }
+
+    // 3. ADDED FILTER LOGIC
+    private void FilterContacts(string searchTerm)
+    {
+        if (_contacts == null) return;
+
+        if (string.IsNullOrWhiteSpace(searchTerm))
+        {
+            _filteredContacts = _contacts;
+        }
+        else
+        {
+            _filteredContacts = _contacts
+                .Where(c => (c.FullName?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) || 
+                            (c.Email?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false))
+                .ToList();
+        }
+        
+        StateHasChanged();
+    }
 }

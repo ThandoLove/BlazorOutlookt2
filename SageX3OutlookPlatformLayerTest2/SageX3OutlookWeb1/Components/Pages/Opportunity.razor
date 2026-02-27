@@ -1,5 +1,37 @@
-﻿<h3>Opportunity</h3>
+﻿@page "/opportunities"
+@using SageX3OutlookApplication.Interfaces
+@using SageX3OutlookApplication.DTOs
+@inject IOpportunityService OppService
+
+<div class="p-3">
+    <h6 class="fw-bold mb-3">Sales Opportunities</h6>
+
+    @if (_opps == null)
+    {
+        <div class="text-center mt-5"><div class="spinner-border text-success"></div></div>
+    }
+    else
+    {
+        @foreach (var opp in _opps)
+        {
+            <div class="card mb-3 border-start border-success border-4 shadow-sm p-3">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="mb-0">@opp.Title</h6>
+                        <small class="text-muted">Value: @opp.Value.ToString("C")</small>
+                    </div>
+                    <span class="badge bg-success">@opp.Probability%</span>
+                </div>
+                <div class="progress mt-2" style="height: 5px;">
+                    <div class="progress-bar bg-success" style="width: @opp.Probability%"></div>
+                </div>
+            </div>
+        }
+    }
+</div>
 
 @code {
-
+    private List<OpportunityDto>? _opps;
+    protected override async Task OnInitializedAsync() => _opps = await OppService.GetAllAsync();
 }
+
