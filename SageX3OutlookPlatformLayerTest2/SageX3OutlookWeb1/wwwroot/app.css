@@ -59,58 +59,90 @@ h1:focus {
     text-align: start;
 }
 
-/* app.css for sage x3 create contact*/
-
-/*/* Layout Styling */
-/*.taskpane-container {
-    font-family: 'Segoe UI', sans-serif;
-    font-size: 0.85rem;
-}*/
-
-/* Header from your sketch */
-/*.header-bar {
-    border-bottom: 1px solid #000;
-    padding: 8px;
-    background-color: #f8f9fa;
-    width: 100%;
+/* --- SECTION 1: KEEP BLAZOR DEFAULTS --- */
+html, body {
+    font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+    font-size: 14px; /* Slightly smaller for Outlook */
 }
 
-/* Green Attach Button from image :/* Dark green matching sketch */ 
-/*.btn-sage-green {
-    background-color: #006400; 
+a, .btn-link {
+    color: #006bb7;
+}
+
+.btn-primary {
+    color: #fff;
+    background-color: #1b6ec2;
+    border-color: #1861ac;
+}
+
+.validation-message {
+    color: #e50000;
+}
+
+.blazor-error-boundary {
+    background: url(data:image/svg+xml;base64,...) no-repeat 1rem/1.8rem, #b32121;
+    padding: 1rem 1rem 1rem 3.7rem;
     color: white;
-    border-radius: 4px;
+}
+
+/* --- SECTION 2: ACTIVATE SAGE X3 STYLES --- */
+
+/* Main container for the Outlook Sidebar */
+.taskpane-container {
+    padding: 10px;
+    background-color: #ffffff;
+}
+
+/* Header Bar - Matches Sage X3 Top Navigation */
+.header-bar {
+    border-bottom: 2px solid #006400; /* Sage Green Border */
+    padding: 8px;
+    background-color: #fdfdfd;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+}
+
+/* The REAL Sage Green Button */
+.btn-sage-green {
+    background-color: #006400;
+    color: white;
+    border: none;
+    border-radius: 2px;
     font-size: 0.75rem;
-    padding: 5px 10px;
-    line-height: 1.2;
+    padding: 5px 12px;
+    text-transform: uppercase;
+    font-weight: bold;
 }
 
     .btn-sage-green:hover {
         background-color: #004d00;
-        color: white;
-    }*/
+        cursor: pointer;
+    }
 
-/* Form Styling */
-/*.section-title {
-    font-size: 0.75rem;
+/* Form Titles (e.g., ADDRESS, CONTACT DETAILS) */
+.section-title {
+    font-size: 0.7rem;
     font-weight: bold;
     color: #666;
     text-transform: uppercase;
-    border-bottom: 1px solid #eee;
-    padding-bottom: 4px;
+    border-bottom: 1px solid #e0e0e0;
+    padding-bottom: 3px;
     margin-top: 15px;
+    margin-bottom: 10px;
 }
 
 .form-label {
     margin-bottom: 2px;
-    font-weight: 500;
+    font-weight: 600;
     font-size: 0.75rem;
+    color: #333;
 }
 
+/* Loader for API calls */
 .loader {
     text-align: center;
-    margin-top: 50px;
-    color: #0078d4;
-    font-weight: bold;
+    margin-top: 40px;
+    color: #006400;
+    font-size: 0.8rem;
 }
-*/
