@@ -1,0 +1,43 @@
+﻿@page "/timeline"
+@using SageX3OutlookApplication.Interfaces
+@using SageX3OutlookApplication.DTOs
+@inject IAuditService AuditService
+@inject NavigationManager Nav
+
+<div class="p-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5>Activity Timeline</h5>
+        <button class="btn btn-sm btn-outline-secondary" @onclick='() => Nav.NavigateTo("/")'>Back</button>
+    </div>
+
+    @if (_logs == null || !_logs.Any())
+    {
+        <p class="text-muted text-center mt-5">No activity found.</p>
+    }
+    else
+    {
+        <div class="timeline">
+            @foreach (var log in _logs)
+            {
+                <div class="border-start border-primary border-4 ps-3 mb-4">
+                    <div class="d-flex justify-content-between">
+                        <strong class="text-primary">@log.Action</strong>
+                        <small class="text-muted">@log.Timestamp.ToString("HH:mm")</small>
+                    </div>
+                    <p class="small mb-0">@log.Details</p>
+                    <div class="text-muted x-small" style="font-size: 0.7rem;">@log.Timestamp.ToShortDateString()</div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<AuditLogDto> _logs = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        // This calls the Mock service you created above
+        _logs = await AuditService.GetAllLogsAsync();
+    }
+}

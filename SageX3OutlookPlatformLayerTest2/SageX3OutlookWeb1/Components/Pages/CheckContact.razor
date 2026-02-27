@@ -1,0 +1,153 @@
+﻿@page "/check-contact"
+@using SageX3OutlookApplication.Interfaces
+@using SageX3OutlookApplication.DTOs
+@inject IContactService ContactService
+@inject IAuditService AuditService
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+<div class="taskpane-container">
+    @if (_isSearching)
+    {
+        <div class="loader text-center mt-5">
+            <div class="spinner-border text-primary"></div>
+            <p>Scanning Sage X3...</p>
+        </div>
+    }
+    else if (_existingClient != null)
+    {
+        <!-- EXISTING CLIENT VIEW -->
+        <div class="header-bar text-center bg-primary text-white p-2">
+            <strong>Sage X3 Contact Found</strong>
+        </div>
+        <div class="p-3">
+            <div class="card border-0 shadow-sm bg-light p-3 mb-3">
+                <h6 class="small text-muted">SAGE X3 CLIENT</h6>
+                <h5>@_existingClient.FullName</h5>
+                @* Changed from ExternalSageId to SageId *@
+                <small>ID: @_existingClient.SageId</small>
+            </div>
+            <div class="alert alert-light border small">
+                <strong>Last Sync:</strong> @_existingClient.LastActivityDate?.ToShortDateString()<br />
+                <strong>Folder:</strong> @_existingClient.ServerName
+            </div>
+            <button class="btn btn-primary w-100" @onclick='() => Nav.NavigateTo("/")'>Open Dashboard</button>
+        </div>
+    }
+    else
+    {
+        <!-- UNKNOWN CONTACT / CREATE FORM -->
+        <div class="header-bar text-center border-bottom p-2">
+            <strong>Unknown Contact</strong>
+        </div>
+
+        <div class="p-3">
+            <div class="alert alert-light border d-flex justify-content-between align-items-center mb-3">
+                <span class="small">Unknown recipient <a href="javascript:void(0)" @onclick="ShowForm" class="text-success fw-bold">Create Contact</a> OR</span>
+                <button class="btn btn-sage-green btn-sm">Attach document</button>
+            </div>
+
+            @if (_showCreateForm)
+            {
+                <EditForm Model="@_newContact" OnValidSubmit="HandleCreate">
+                    <DataAnnotationsValidator />
+
+                    <h6 class="section-title">Personal Info</h6>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label">First Name *</label>
+                            <input class="form-control form-control-sm" @bind="_newContact.FirstName" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Last Name *</label>
+                            <input class="form-control form-control-sm" @bind="_newContact.LastName" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Email *</label>
+                            <input type="email" class="form-control form-control-sm bg-light" @bind="_newContact.Email" readonly />
+                        </div>
+                    </div>
+
+                    <h6 class="section-title">Sage X3 Linking</h6>
+                    <div class="mb-3">
+                        <label class="form-label">Sage Folder</label>
+                        <select class="form-select form-select-sm" @bind="_selectedServer">
+                            <option value="PROD">PRODUCTION</option>
+                            <option value="SEED">SEED (Test)</option>
+                        </select>
+
+                        <label class="form-label mt-2">Link to Company (BPCORD)</label>
+                        <select class="form-select form-select-sm" @bind="_selectedCompanyCode">
+                            <option value="">-- Select Existing Company --</option>
+                            <option value="GB001">Sage UK Ltd (GB001)</option>
+                            <option value="US001">Sage NA (US001)</option>
+                            <option value="ZA001">Sage SA (ZA001)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mt-2">Save to Sage X3</button>
+                </EditForm>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private bool _isSearching = true;
+    private bool _showCreateForm = false;
+    private ContactDto? _existingClient;
+    private ContactCreateDto _newContact = new();
+
+    private string _selectedServer = "SEED";
+    private string _selectedCompanyCode = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        // 1. Get info from Outlook
+        var info = await JS.InvokeAsync<SenderInfo>("sageInterop.getSenderInfo");
+
+        // 2. Pre-fill the creation form
+        var nameParts = info.Name.Split(' ', 2);
+        _newContact.FirstName = nameParts[0];
+        _newContact.LastName = nameParts.Length > 1 ? nameParts[1] : "";
+        _newContact.Email = info.Email;
+
+        // 3. Check if they exist in Sage
+        _existingClient = await ContactService.GetByEmailAsync(info.Email);
+
+        _isSearching = false;
+    }
+
+    private void ShowForm() => _showCreateForm = true;
+
+    private async Task HandleCreate()
+    {
+        // Convert CreateDto to the standard ContactDto for the service
+        var contactToSave = new ContactDto
+        {
+            FullName = $"{_newContact.FirstName} {_newContact.LastName}",
+            FirstName = _newContact.FirstName,
+            LastName = _newContact.LastName,
+            Email = _newContact.Email,
+            ServerName = _selectedServer,
+            SageId = _selectedCompanyCode // Corrected property name
+        };
+
+        await ContactService.CreateContactAsync(contactToSave);
+
+        // Log to Audit Timeline - Added 3rd parameter "Outlook Add-in"
+        await AuditService.LogActionAsync(
+            "Client Created",
+            $"Added {contactToSave.FullName} to Sage Folder {_selectedServer} under BPCORD {_selectedCompanyCode}",
+            "Outlook Add-in"
+        );
+
+        Nav.NavigateTo("/timeline");
+    }
+
+    public class SenderInfo
+    {
+        public string Email { get; set; } = "";
+        public string Name { get; set; } = "";
+    }
+}

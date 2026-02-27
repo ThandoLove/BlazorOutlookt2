@@ -1,0 +1,142 @@
+﻿@page "/"
+@using SageX3OutlookApplication.Interfaces
+@using SageX3OutlookApplication.DTOs
+@inject ILeadService LeadService
+@inject ITaskService TaskService
+@inject IOpportunityService OpportunityService
+@inject IContactService ContactService
+@inject IKnowledgeService KnowledgeService
+@inject IAuditService AuditService
+@inject IJSRuntime JS
+
+<div class="container-fluid p-3">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold text-primary m-0">Sage X3 Enterprise Hub</h5>
+        <span class="badge bg-warning text-dark">MOCK MODE</span>
+    </div>
+
+    <!-- Context Bar -->
+    <div class="card border-0 bg-light mb-3 shadow-sm">
+        <div class="card-body p-2 d-flex align-items-center">
+            <i class="bi bi-envelope-fill text-muted me-2"></i>
+            <div class="flex-grow-1 overflow-hidden">
+                <small class="text-muted d-block" style="font-size: 0.7rem;">OUTLOOK CONTEXT</small>
+                <div class="text-truncate fw-bold" style="font-size: 0.85rem;">@_emailSubject</div>
+            </div>
+            <button class="btn btn-sm btn-link" @onclick="SyncEmailContext"><i class="bi bi-arrow-repeat"></i></button>
+        </div>
+    </div>
+
+    <!-- High-Level Stats -->
+    <div class="row g-2 mb-3">
+        <div class="col-4">
+            <div class="card text-center p-2 border-0 shadow-sm bg-white">
+                <small class="text-muted d-block">Leads</small>
+                <span class="fw-bold">@_leadCount</span>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="card text-center p-2 border-0 shadow-sm bg-white">
+                <small class="text-muted d-block">Opps</small>
+                <span class="fw-bold">@_oppCount</span>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="card text-center p-2 border-0 shadow-sm bg-white">
+                <small class="text-muted d-block">Tasks</small>
+                <span class="fw-bold">@_taskCount</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Grid -->
+    <h6 class="mb-2 text-muted fw-bold small">MODULES</h6>
+    <div class="row g-2">
+        <!-- Sales & CRM -->
+        <div class="col-6">
+            <a href="/leads" class="btn btn-outline-primary w-100 text-start py-3 shadow-sm bg-white">
+                <i class="bi bi-person-plus-fill d-block mb-1"></i>
+                <span class="small fw-bold">Leads</span>
+            </a>
+        </div>
+        <div class="col-6">
+            <a href="/opportunities" class="btn btn-outline-success w-100 text-start py-3 shadow-sm bg-white">
+                <i class="bi bi-graph-up-arrow d-block mb-1"></i>
+                <span class="small fw-bold">Opportunities</span>
+            </a>
+        </div>
+
+        <!-- Communication & Knowledge -->
+        <div class="col-6">
+            <a href="/contacts" class="btn btn-outline-info w-100 text-start py-3 shadow-sm bg-white">
+                <i class="bi bi-person-rolodex d-block mb-1"></i>
+                <span class="small fw-bold">Contacts</span>
+            </a>
+        </div>
+        <div class="col-6">
+            <a href="/knowledge" class="btn btn-outline-secondary w-100 text-start py-3 shadow-sm bg-white">
+                <i class="bi bi-book-half d-block mb-1"></i>
+                <span class="small fw-bold">Knowledge</span>
+            </a>
+        </div>
+
+        <!-- System & History -->
+        <div class="col-6">
+            <a href="/attachments" class="btn btn-outline-warning w-100 text-start py-3 shadow-sm bg-white">
+                <i class="bi bi-paperclip d-block mb-1 text-dark"></i>
+                <span class="small fw-bold text-dark">Attachments</span>
+            </a>
+        </div>
+        <div class="col-6">
+            <a href="/timeline" class="btn btn-outline-dark w-100 text-start py-3 shadow-sm bg-white">
+                <i class="bi bi-clock-history d-block mb-1"></i>
+                <span class="small fw-bold">Timeline</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Admin Quick Link -->
+    <div class="mt-4">
+        <a href="/admin" class="btn btn-light w-100 border text-muted small py-2">
+            <i class="bi bi-gear-fill me-1"></i> Admin Settings
+        </a>
+    </div>
+</div>
+
+@code {
+    private int _leadCount = 0;
+    private int _taskCount = 0;
+    private int _oppCount = 0;
+    private string _emailSubject = "Syncing with Outlook...";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            // Fetch initial counts for the dashboard
+            _leadCount = (await LeadService.GetAllAsync()).Count;
+            _taskCount = (await TaskService.GetAllAsync()).Count;
+            _oppCount = (await OpportunityService.GetAllAsync()).Count;
+
+            await SyncEmailContext();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Dashboard Load Error: {ex.Message}");
+        }
+    }
+
+    private async Task SyncEmailContext()
+    {
+        try
+        {
+            _emailSubject = await JS.InvokeAsync<string>("sageInterop.getEmailSubject");
+        }
+        catch
+        {
+            _emailSubject = "Standalone Mode (No Outlook)";
+        }
+        StateHasChanged();
+    }
+}
