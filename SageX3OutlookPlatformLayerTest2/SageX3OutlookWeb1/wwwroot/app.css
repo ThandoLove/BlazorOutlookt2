@@ -1,148 +1,613 @@
+/* --- 1. GLOBAL THEME & VARIABLES --- */
+:root {
+    --sage-glass-bg: rgba(255, 255, 255, 0.88);
+    --sage-glass-border: rgba(255, 255, 255, 0.4);
+    --floating-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+    /* Colors */
+    --forest-green: #004F24;
+    --sage-dark: #002b14;
+    --neon-green: #39FF14;
+    --electric-blue: #0077be;
+}
+
+/* Background - Deep Forest Gradient */
 html, body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    height: 100%;
+    margin: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at top, var(--forest-green) 0%, var(--sage-dark) 100%);
+    background-attachment: fixed;
+    color: white;
 }
 
-a, .btn-link {
-    color: #006bb7;
+.dashboard-modern {
+    padding: 30px 15px;
+    min-height: 100vh;
 }
 
-.btn-primary {
-    color: #fff;
-    background-color: #1b6ec2;
-    border-color: #1861ac;
+/* --- 2. FLOATING GLASSMORPHISM (THE TABS/HEADER) --- */
+.glass-widget {
+    background: var(--sage-glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--sage-glass-border);
+    border-radius: 50px;
+    padding: 12px 25px;
+    box-shadow: var(--floating-shadow);
+    color: var(--forest-green);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    max-width: 900px;
+    margin: 0 auto 25px auto;
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+/* Container Card Fix */
+.dashboard-card {
+    background: rgba(255, 255, 255, 0.95); /* Nearly solid white for readability */
+    border-radius: 30px;
+    padding: 25px;
+    max-width: 500px;
+    margin: 0 auto;
+    border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
-.content {
-    padding-top: 1.1rem;
+/* Adjusting buttons to look better inside a white card */
+.btn-modern-grid, .glass-widget, .interactive-card {
+    background: #f8f9fa !important; /* light grey instead of pure white-on-white */
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05) !important;
 }
 
-h1:focus {
+.text-dark {
+    color: #212529 !important;
+}
+
+.tracking-wider {
+    letter-spacing: 1.5px;
+}
+
+
+/* --- 3. DASHBOARD STATS --- */
+.stat-box {
+    text-align: center;
+    flex: 1;
+    border-right: 1px solid rgba(0, 79, 36, 0.1);
+}
+
+    .stat-box:last-child {
+        border-right: none;
+    }
+
+.stat-value {
+    display: block;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--forest-green);
+}
+
+.stat-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    opacity: 0.8;
+    color: var(--forest-green);
+    letter-spacing: 0.5px;
+}
+
+/* --- 4. NAVIGATION GRID PILLS --- */
+.btn-modern-grid {
+    background: var(--sage-glass-bg);
+    border: 1px solid var(--sage-glass-border);
+    color: var(--forest-green);
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 10px;
+    border-radius: 25px;
+    margin-bottom: 10px;
+    box-shadow: var(--floating-shadow);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-weight: 600;
+}
+
+    .btn-modern-grid:hover {
+        transform: translateY(-5px);
+        background: white;
+        border-color: var(--neon-green);
+    }
+
+/* --- 5. ENHANCED ACTION BUTTONS --- */
+.btn-action-glass {
+    background: var(--sage-glass-bg) !important;
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid var(--sage-glass-border) !important;
+    border-radius: 50px !important;
+    color: var(--forest-green) !important;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 0.85rem;
+    display: block;
+    width: 100%;
+    padding: 18px !important;
+    margin-top: 15px !important;
+    box-shadow: var(--floating-shadow);
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+    .btn-action-glass:hover {
+        transform: translateY(-5px) scale(1.02);
+        background: white !important;
+        border-color: var(--neon-green) !important;
+    }
+
+/* --- 6. CONTACT SEARCH COMPONENT (MSN/EDGE STYLE) --- */
+.glass-input-group {
+    display: flex;
+    background: white;
+    border-radius: 50px;
+    padding: 5px 20px;
+    box-shadow: var(--floating-shadow);
+    max-width: 600px;
+    margin: 0 auto 30px auto;
+}
+
+.glass-input {
+    background: transparent;
+    border: none;
+    color: var(--forest-green);
+    font-size: 1rem;
+    flex-grow: 1;
+    padding: 12px;
     outline: none;
 }
 
-.valid.modified:not([type=checkbox]) {
-    outline: 1px solid #26b050;
-}
-
-.invalid {
-    outline: 1px solid #e50000;
-}
-
-.validation-message {
-    color: #e50000;
-}
-
-.blazor-error-boundary {
-    background: url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTYiIGhlaWdodD0iNDkiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIG92ZXJmbG93PSJoaWRkZW4iPjxkZWZzPjxjbGlwUGF0aCBpZD0iY2xpcDAiPjxyZWN0IHg9IjIzNSIgeT0iNTEiIHdpZHRoPSI1NiIgaGVpZ2h0PSI0OSIvPjwvY2xpcFBhdGg+PC9kZWZzPjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMCkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yMzUgLTUxKSI+PHBhdGggZD0iTTI2My41MDYgNTFDMjY0LjcxNyA1MSAyNjUuODEzIDUxLjQ4MzcgMjY2LjYwNiA1Mi4yNjU4TDI2Ny4wNTIgNTIuNzk4NyAyNjcuNTM5IDUzLjYyODMgMjkwLjE4NSA5Mi4xODMxIDI5MC41NDUgOTIuNzk1IDI5MC42NTYgOTIuOTk2QzI5MC44NzcgOTMuNTEzIDI5MSA5NC4wODE1IDI5MSA5NC42NzgyIDI5MSA5Ny4wNjUxIDI4OS4wMzggOTkgMjg2LjYxNyA5OUwyNDAuMzgzIDk5QzIzNy45NjMgOTkgMjM2IDk3LjA2NTEgMjM2IDk0LjY3ODIgMjM2IDk0LjM3OTkgMjM2LjAzMSA5NC4wODg2IDIzNi4wODkgOTMuODA3MkwyMzYuMzM4IDkzLjAxNjIgMjM2Ljg1OCA5Mi4xMzE0IDI1OS40NzMgNTMuNjI5NCAyNTkuOTYxIDUyLjc5ODUgMjYwLjQwNyA1Mi4yNjU4QzI2MS4yIDUxLjQ4MzcgMjYyLjI5NiA1MSAyNjMuNTA2IDUxWk0yNjMuNTg2IDY2LjAxODNDMjYwLjczNyA2Ni4wMTgzIDI1OS4zMTMgNjcuMTI0NSAyNTkuMzEzIDY5LjMzNyAyNTkuMzEzIDY5LjYxMDIgMjU5LjMzMiA2OS44NjA4IDI1OS4zNzEgNzAuMDg4N0wyNjEuNzk1IDg0LjAxNjEgMjY1LjM4IDg0LjAxNjEgMjY3LjgyMSA2OS43NDc1QzI2Ny44NiA2OS43MzA5IDI2Ny44NzkgNjkuNTg3NyAyNjcuODc5IDY5LjMxNzkgMjY3Ljg3OSA2Ny4xMTgyIDI2Ni40NDggNjYuMDE4MyAyNjMuNTg2IDY2LjAxODNaTTI2My41NzYgODYuMDU0N0MyNjEuMDQ5IDg2LjA1NDcgMjU5Ljc4NiA4Ny4zMDA1IDI1OS43ODYgODkuNzkyMSAyNTkuNzg2IDkyLjI4MzcgMjYxLjA0OSA5My41Mjk1IDI2My41NzYgOTMuNTI5NSAyNjYuMTE2IDkzLjUyOTUgMjY3LjM4NyA5Mi4yODM3IDI2Ny4zODcgODkuNzkyMSAyNjcuMzg3IDg3LjMwMDUgMjY2LjExNiA4Ni4wNTQ3IDI2My41NzYgODYuMDU0N1oiIGZpbGw9IiNGRkU1MDAiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPjwvZz48L3N2Zz4=) no-repeat 1rem/1.8rem, #b32121;
-    padding: 1rem 1rem 1rem 3.7rem;
-    color: white;
-}
-
-    .blazor-error-boundary::after {
-        content: "An error has occurred."
+    .glass-input::placeholder {
+        color: rgba(0, 79, 36, 0.4);
     }
 
-.darker-border-checkbox.form-check-input {
-    border-color: #929292;
+/* --- 7. NEON PROGRESS & ANIMATIONS --- */
+.glass-progress-track {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 10px 0;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-    color: var(--bs-secondary-color);
-    text-align: end;
+.glass-progress-bar-neon {
+    height: 100%;
+    width: 50%;
+    background: var(--neon-green);
+    box-shadow: 0 0 15px var(--neon-green);
+    animation: neon-slide 1.5s infinite ease-in-out;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-    text-align: start;
+@keyframes neon-slide {
+    0% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(250%);
+    }
 }
 
-/* --- SECTION 1: KEEP BLAZOR DEFAULTS --- */
-html, body {
-    font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
-    font-size: 14px; /* Slightly smaller for Outlook */
+/* --- 8. SCROLLBARS & UTILITIES --- */
+.contact-list-scroll {
+    max-height: 70vh;
+    overflow-y: auto;
+    padding-right: 10px;
 }
 
-a, .btn-link {
-    color: #006bb7;
+    .contact-list-scroll::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .contact-list-scroll::-webkit-scrollbar-thumb {
+        background: var(--sage-glass-border);
+        border-radius: 10px;
+    }
+
+/* --- 9. MOBILE RESPONSIVENESS --- */
+@media (max-width: 768px) {
+    .glass-widget {
+        flex-direction: column;
+        border-radius: 25px;
+        padding: 20px 10px;
+        gap: 10px;
+    }
+
+    .stat-box {
+        border-right: none;
+        border-bottom: 1px solid rgba(0, 79, 36, 0.1);
+        width: 100%;
+        padding-bottom: 8px;
+    }
+
+        .stat-box:last-child {
+            border-bottom: none;
+        }
 }
 
-.btn-primary {
-    color: #fff;
-    background-color: #1b6ec2;
-    border-color: #1861ac;
+
+/* --- 10. CONTACT LIST & INTERACTIVE CARDS --- */
+.contact-list-scroll {
+    max-height: 65vh;
+    overflow-y: auto;
+    padding-right: 8px;
+    margin-top: 20px;
 }
 
-.validation-message {
-    color: #e50000;
-}
+    /* Custom Scrollbar for Forest Green Background */
+    .contact-list-scroll::-webkit-scrollbar {
+        width: 6px;
+    }
 
-.blazor-error-boundary {
-    background: url(data:image/svg+xml;base64,...) no-repeat 1rem/1.8rem, #b32121;
-    padding: 1rem 1rem 1rem 3.7rem;
-    color: white;
-}
+    .contact-list-scroll::-webkit-scrollbar-track {
+        background: rgba(0, 0, 0, 0.05);
+        border-radius: 10px;
+    }
 
-/* --- SECTION 2: ACTIVATE SAGE X3 STYLES --- */
+    .contact-list-scroll::-webkit-scrollbar-thumb {
+        background: var(--sage-glass-border);
+        border-radius: 10px;
+    }
 
-/* Main container for the Outlook Sidebar */
-.taskpane-container {
-    padding: 10px;
-    background-color: #ffffff;
-}
-
-/* Header Bar - Matches Sage X3 Top Navigation */
-.header-bar {
-    border-bottom: 2px solid #006400; /* Sage Green Border */
-    padding: 8px;
-    background-color: #fdfdfd;
-    margin-bottom: 15px;
+/* Floating Contact Card Style */
+.interactive-card {
+    background: var(--sage-glass-bg);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid var(--sage-glass-border);
+    border-radius: 20px;
+    padding: 15px;
+    margin-bottom: 12px;
+    box-shadow: var(--floating-shadow);
+    /* Text Strategy: Dark Green on White */
+    color: var(--forest-green);
     display: flex;
-    justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
 }
 
-/* The REAL Sage Green Button */
-.btn-sage-green {
-    background-color: #006400;
+    .interactive-card:hover {
+        transform: translateY(-4px) scale(1.01);
+        background: white;
+        border-color: var(--neon-green);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+    }
+
+/* Avatar / Icon Circle inside Contact Card */
+.icon-circle-glass {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: rgba(0, 79, 36, 0.1); /* Subtle dark green tint */
+    color: var(--forest-green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+/* Contact Details Text */
+.contact-name {
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin: 0;
+    color: var(--forest-green);
+}
+
+.contact-subtext {
+    font-size: 0.75rem;
+    opacity: 0.7;
+    margin: 0;
+    color: var(--forest-green);
+}
+
+/* Badge for Contact Types (e.g., "Customer", "Supplier") */
+.glass-badge {
+    background: var(--forest-green);
+    color: white;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.6rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-left: auto; /* Push to the right */
+}
+
+/* Border Neon Utility (for selected contacts) */
+.border-neon {
+    border: 2px solid var(--neon-green) !important;
+    box-shadow: 0 0 15px var(--neon-green);
+}
+
+/* --- 11. FLOATING SEARCH BAR STYLING --- */
+.glass-input-group {
+    display: flex;
+    align-items: center;
+    background: var(--sage-glass-bg); /* White floating background */
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--sage-glass-border);
+    border-radius: 50px; /* Perfect pill shape */
+    padding: 5px 20px;
+    box-shadow: var(--floating-shadow);
+    max-width: 800px;
+    margin: 0 auto;
+    transition: all 0.3s ease;
+}
+
+    .glass-input-group:focus-within {
+        transform: translateY(-2px);
+        background: white;
+        border-color: var(--neon-green);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+    }
+
+.glass-icon-box {
+    padding: 10px;
+    display: flex;
+    align-items: center;
+}
+
+.glass-input {
+    background: transparent;
+    border: none;
+    color: var(--forest-green); /* Dark green text */
+    font-size: 1rem;
+    flex-grow: 1;
+    padding: 12px 5px;
+    outline: none;
+    font-weight: 500;
+}
+
+    .glass-input::placeholder {
+        color: rgba(0, 79, 36, 0.4); /* Faded forest green placeholder */
+    }
+
+.glass-clear-btn {
+    background: transparent;
+    border: none;
+    color: var(--forest-green);
+    padding: 0 10px;
+    cursor: pointer;
+    opacity: 0.5;
+    transition: 0.2s;
+}
+
+    .glass-clear-btn:hover {
+        opacity: 1;
+        color: #ff4d4d; /* Red highlight for clear button */
+    }
+
+
+/* --- 12. MAIN LAYOUT & VIEWPORT LOGIC --- */
+.main-viewport {
+    overflow: hidden; /* Prevents the whole app from scrolling */
+}
+
+.content-body {
+    flex-grow: 1;
+    overflow-y: auto; /* Only the dashboard/content area scrolls */
+    padding-bottom: 80px; /* Space for the footer */
+}
+
+/* --- 13. SIDEBAR FIXATION & ANIMATION --- */
+.sidebar-static {
+    width: 75px;
+    height: 100vh;
+    background: linear-gradient(180deg, var(--sage-dark) 0%, #004F24 100%);
+    border-right: 1px solid var(--sage-glass-border);
+    display: flex;
+    flex-direction: column;
+    z-index: 1000;
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+    /* Sidebar Text visibility logic */
+    .sidebar-static .nav-link span {
+        opacity: 1;
+        white-space: nowrap;
+        transition: opacity 0.2s;
+        margin-left: 10px;
+    }
+
+    /* Expand on Hover (Desktop/Mouse) */
+    .sidebar-static:hover {
+        width: 180px;
+    }
+
+        .sidebar-static:hover .nav-link span {
+            opacity: 1;
+        }
+
+/* Expand via Toggle (Mobile/C# logic) */
+.sidebar-expanded {
+    width: 200px !important;
+}
+
+    .sidebar-expanded .nav-link span {
+        opacity: 1 !important;
+    }
+
+/* --- 14. NAV LINKS & DIVIDERS --- */
+.sidebar-static .nav-link {
+    color: rgba(255,255,255,0.6);
+    display: flex;
+    align-items: center;
+    padding: 12px 20px;
+    border-radius: 12px;
+    margin: 4px 8px;
+    transition: 0.3s;
+}
+
+    .sidebar-static .nav-link i {
+        font-size: 1.4rem;
+        min-width: 35px;
+        text-align: center;
+    }
+
+    .sidebar-static .nav-link:hover {
+        background: rgba(255,255,255,0.1);
+        color: white;
+    }
+
+    .sidebar-static .nav-link.active {
+        background: var(--neon-green);
+        color: var(--sage-dark) !important;
+        box-shadow: 0 0 15px var(--neon-green);
+    }
+
+/* --- 15. HEADER & FOOTER OVERRIDES --- */
+.hub-header {
+    height: 70px;
+}
+
+.header-input {
+    outline: none;
+    color: var(--forest-green);
+    font-size: 0.9rem;
+}
+
+.avatar-circle-glow {
+    width: 38px;
+    height: 38px;
+    background: var(--forest-green);
+    border: 2px solid var(--neon-green);
+    box-shadow: 0 0 10px rgba(57, 255, 20, 0.3);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+}
+
+.hub-footer {
+    height: 65px;
+}
+
+.btn-footer {
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: var(--forest-green);
+    padding: 8px 15px;
+    border-radius: 12px;
+}
+
+.primary-glow {
+    background: var(--neon-green) !important;
+    box-shadow: 0 0 15px var(--neon-green);
+}
+
+
+/* Background & Base Container */
+.outlook-hub-viewport {
+    background: radial-gradient(at 0% 0%, #4f46e5 45%, transparent 85%), radial-gradient(at 100% 0%, #7c3aed 45%, transparent 85%), radial-gradient(at 100% 100%, #3b82f6 45%, transparent 85%), #f8fafc;
+    min-height: 100vh;
+    padding: 20px;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* Glass Panels */
+.glass-panel {
+    background: rgba(255, 255, 255, 0.45);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 14px;
+    padding: 15px;
+}
+
+/* Layout logic: Stacks vertically for narrow sidebar, horizontal for wide */
+.dashboard-body {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+@media (min-width: 1000px) {
+    .dashboard-body {
+        display: grid;
+        grid-template-columns: 260px 1fr 280px;
+        gap: 20px;
+    }
+
+    .tier-center {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+    }
+}
+
+/* Kanban Cards */
+.task-card {
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 12px;
+    border-left: 5px solid #4f46e5;
+}
+
+.active-border {
+    border-left-color: #3b82f6;
+}
+
+.done-border {
+    border-left-color: #10b981;
+    opacity: 0.8;
+}
+
+/* ERP Form Elements */
+.btn-save-erp {
+    background: #4f46e5;
     color: white;
     border: none;
-    border-radius: 2px;
-    font-size: 0.75rem;
-    padding: 5px 12px;
-    text-transform: uppercase;
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
     font-weight: bold;
+    margin-top: 15px;
 }
 
-    .btn-sage-green:hover {
-        background-color: #004d00;
-        cursor: pointer;
-    }
-
-/* Form Titles (e.g., ADDRESS, CONTACT DETAILS) */
-.section-title {
-    font-size: 0.7rem;
-    font-weight: bold;
-    color: #666;
-    text-transform: uppercase;
-    border-bottom: 1px solid #e0e0e0;
-    padding-bottom: 3px;
-    margin-top: 15px;
+.glass-input {
+    background: rgba(255,255,255,0.3);
+    border: 1px solid rgba(255,255,255,0.5);
+    width: 100%;
+    border-radius: 5px;
+    padding: 8px;
     margin-bottom: 10px;
 }
 
-.form-label {
-    margin-bottom: 2px;
-    font-weight: 600;
-    font-size: 0.75rem;
-    color: #333;
+/* Buttons */
+.btn-accept {
+    background: #2563eb;
+    color: white;
+    border: none;
+    width: 100%;
+    padding: 8px;
+    border-radius: 6px;
+    font-weight: bold;
 }
 
-/* Loader for API calls */
-.loader {
-    text-align: center;
-    margin-top: 40px;
-    color: #006400;
-    font-size: 0.8rem;
+.btn-flag {
+    background: #0d9488;
+    color: white;
+    border: none;
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.unknown-user {
+    border: 2px solid #ec4899;
 }

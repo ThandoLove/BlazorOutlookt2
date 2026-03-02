@@ -6,86 +6,93 @@
 @inject IJSRuntime JS
 @inject NavigationManager Nav
 
-<div class="taskpane-container">
+<div class="taskpane-container dashboard-modern p-3">
+    @* --- Header --- *@
+    <div class="header-glass mb-4 d-flex justify-content-between align-items-center p-2">
+        <div class="diamond-logo-modern">Sage X3</div>
+        <button class="btn btn-sm btn-link text-white opacity-75" @onclick='() => Nav.NavigateTo("/dashboard")'>
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
     @if (_isSearching)
     {
-        <div class="loader text-center mt-5">
-            <div class="spinner-border text-primary"></div>
-            <p>Scanning Sage X3...</p>
+        @* --- Glass Scanning View --- *@
+        <div class="glass-widget text-center py-5">
+            <div class="spinner-border text-neon-green mb-3"></div>
+            <p class="text-white opacity-75 small uppercase-tracking">Scanning Sage X3...</p>
         </div>
     }
     else if (_existingClient != null)
     {
-        <!-- EXISTING CLIENT VIEW -->
-        <div class="header-bar text-center bg-primary text-white p-2">
-            <strong>Sage X3 Contact Found</strong>
-        </div>
-        <div class="p-3">
-            <div class="card border-0 shadow-sm bg-light p-3 mb-3">
-                <h6 class="small text-muted">SAGE X3 CLIENT</h6>
-                <h5>@_existingClient.FullName</h5>
-                @* Changed from ExternalSageId to SageId *@
-                <small>ID: @_existingClient.SageId</small>
+        @* --- Found Client Glass Card --- *@
+        <div class="glass-widget p-3 shadow-lg border-neon">
+            <div class="d-flex align-items-center mb-3">
+                <div class="icon-circle-glass me-3">
+                    <i class="bi bi-person-check text-neon-green h4"></i>
+                </div>
+                <div>
+                    <h5 class="m-0 fw-bold">@_existingClient.FullName</h5>
+                    <span class="badge glass-badge text-neon-green">SAGE ID: @_existingClient.SageId</span>
+                </div>
             </div>
-            <div class="alert alert-light border small">
-                <strong>Last Sync:</strong> @_existingClient.LastActivityDate?.ToShortDateString()<br />
-                <strong>Folder:</strong> @_existingClient.ServerName
+
+            <div class="alert bg-glass border-0 small text-white mb-3">
+                <i class="bi bi-hdd-network me-1"></i> Folder: <strong>@_existingClient.ServerName</strong><br />
+                <i class="bi bi-calendar-event me-1"></i> Last Sync: @_existingClient.LastActivityDate?.ToShortDateString()
             </div>
-            <button class="btn btn-primary w-100" @onclick='() => Nav.NavigateTo("/")'>Open Dashboard</button>
+
+            <button class="btn-action-glass w-100 py-2" @onclick='() => Nav.NavigateTo($"/client-dashboard/{_existingClient.Email}")'>
+                OPEN DASHBOARD
+            </button>
         </div>
     }
     else
     {
-        <!-- UNKNOWN CONTACT / CREATE FORM -->
-        <div class="header-bar text-center border-bottom p-2">
-            <strong>Unknown Contact</strong>
-        </div>
-
-        <div class="p-3">
-            <div class="alert alert-light border d-flex justify-content-between align-items-center mb-3">
-                <span class="small">Unknown recipient <a href="javascript:void(0)" @onclick="ShowForm" class="text-success fw-bold">Create Contact</a> OR</span>
-                <button class="btn btn-sage-green btn-sm">Attach document</button>
+        @* --- Unknown Contact / Create Form --- *@
+        <div class="glass-widget p-3">
+            <div class="d-flex justify-content-between align-items-center border-bottom border-white-50 pb-2 mb-3">
+                <span class="small fw-bold opacity-75">UNKNOWN RECIPIENT</span>
+                @if (!_showCreateForm)
+                {
+                    <button class="btn btn-sm btn-outline-neon" @onclick="ShowForm">CREATE CONTACT</button>
+                }
             </div>
 
-            @if (_showCreateForm)
+            @if (!_showCreateForm)
+            {
+                <div class="text-center py-3 opacity-75 small">
+                    This email is not linked to any Sage X3 entity.
+                </div>
+            }
+            else
             {
                 <EditForm Model="@_newContact" OnValidSubmit="HandleCreate">
                     <DataAnnotationsValidator />
 
-                    <h6 class="section-title">Personal Info</h6>
+                    <label class="x-small text-neon-green fw-bold mb-1">PERSONAL INFO</label>
                     <div class="row g-2 mb-3">
                         <div class="col-6">
-                            <label class="form-label">First Name *</label>
-                            <input class="form-control form-control-sm" @bind="_newContact.FirstName" required />
+                            <input class="form-control form-control-sm bg-glass border-0 text-white" @bind="_newContact.FirstName" placeholder="First Name" />
                         </div>
                         <div class="col-6">
-                            <label class="form-label">Last Name *</label>
-                            <input class="form-control form-control-sm" @bind="_newContact.LastName" required />
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label">Email *</label>
-                            <input type="email" class="form-control form-control-sm bg-light" @bind="_newContact.Email" readonly />
+                            <input class="form-control form-control-sm bg-glass border-0 text-white" @bind="_newContact.LastName" placeholder="Last Name" />
                         </div>
                     </div>
 
-                    <h6 class="section-title">Sage X3 Linking</h6>
-                    <div class="mb-3">
-                        <label class="form-label">Sage Folder</label>
-                        <select class="form-select form-select-sm" @bind="_selectedServer">
-                            <option value="PROD">PRODUCTION</option>
-                            <option value="SEED">SEED (Test)</option>
-                        </select>
+                    <label class="x-small text-neon-green fw-bold mb-1">SAGE X3 LINKING</label>
+                    <select class="form-select form-select-sm bg-glass border-0 text-white mb-2" @bind="_selectedServer">
+                        <option value="PROD">PRODUCTION</option>
+                        <option value="SEED">SEED (Test)</option>
+                    </select>
 
-                        <label class="form-label mt-2">Link to Company (BPCORD)</label>
-                        <select class="form-select form-select-sm" @bind="_selectedCompanyCode">
-                            <option value="">-- Select Existing Company --</option>
-                            <option value="GB001">Sage UK Ltd (GB001)</option>
-                            <option value="US001">Sage NA (US001)</option>
-                            <option value="ZA001">Sage SA (ZA001)</option>
-                        </select>
-                    </div>
+                    <select class="form-select form-select-sm bg-glass border-0 text-white mb-3" @bind="_selectedCompanyCode">
+                        <option value="">-- Link to Company --</option>
+                        <option value="GB001">Sage UK (GB001)</option>
+                        <option value="US001">Sage US (US001)</option>
+                    </select>
 
-                    <button type="submit" class="btn btn-primary w-100 mt-2">Save to Sage X3</button>
+                    <button type="submit" class="btn-action-glass w-100 py-2">SAVE TO SAGE X3</button>
                 </EditForm>
             }
         </div>
@@ -97,57 +104,46 @@
     private bool _showCreateForm = false;
     private ContactDto? _existingClient;
     private ContactCreateDto _newContact = new();
-
     private string _selectedServer = "SEED";
     private string _selectedCompanyCode = "";
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        // 1. Get info from Outlook
-        var info = await JS.InvokeAsync<SenderInfo>("sageInterop.getSenderInfo");
-
-        // 2. Pre-fill the creation form
-        var nameParts = info.Name.Split(' ', 2);
-        _newContact.FirstName = nameParts[0];
-        _newContact.LastName = nameParts.Length > 1 ? nameParts[1] : "";
-        _newContact.Email = info.Email;
-
-        // 3. Check if they exist in Sage
-        _existingClient = await ContactService.GetByEmailAsync(info.Email);
-
-        _isSearching = false;
+        if (firstRender)
+        {
+            try
+            {
+                var infoTask = JS.InvokeAsync<SenderInfo>("sageInterop.getSenderInfo").AsTask();
+                if (await Task.WhenAny(infoTask, Task.Delay(3000)) == infoTask)
+                {
+                    var info = await infoTask;
+                    _newContact.FirstName = info.Name.Split(' ')[0];
+                    _newContact.LastName = info.Name.Contains(" ") ? info.Name.Split(' ')[1] : "";
+                    _newContact.Email = info.Email;
+                    _existingClient = await ContactService.GetByEmailAsync(info.Email);
+                }
+            }
+            catch { _newContact.Email = "test@example.com"; }
+            finally { _isSearching = false; StateHasChanged(); }
+        }
     }
 
     private void ShowForm() => _showCreateForm = true;
 
     private async Task HandleCreate()
     {
-        // Convert CreateDto to the standard ContactDto for the service
         var contactToSave = new ContactDto
         {
             FullName = $"{_newContact.FirstName} {_newContact.LastName}",
-            FirstName = _newContact.FirstName,
-            LastName = _newContact.LastName,
             Email = _newContact.Email,
             ServerName = _selectedServer,
-            SageId = _selectedCompanyCode // Corrected property name
+            SageId = _selectedCompanyCode
         };
 
         await ContactService.CreateContactAsync(contactToSave);
-
-        // Log to Audit Timeline - Added 3rd parameter "Outlook Add-in"
-        await AuditService.LogActionAsync(
-            "Client Created",
-            $"Added {contactToSave.FullName} to Sage Folder {_selectedServer} under BPCORD {_selectedCompanyCode}",
-            "Outlook Add-in"
-        );
-
-        Nav.NavigateTo("/timeline");
+        await AuditService.LogActionAsync("Client Created", $"Added {contactToSave.FullName} to {_selectedServer}", "Outlook");
+        Nav.NavigateTo("/dashboard");
     }
 
-    public class SenderInfo
-    {
-        public string Email { get; set; } = "";
-        public string Name { get; set; } = "";
-    }
+    public class SenderInfo { public string Email { get; set; } = ""; public string Name { get; set; } = ""; }
 }

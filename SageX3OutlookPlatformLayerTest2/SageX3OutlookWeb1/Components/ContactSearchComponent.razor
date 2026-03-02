@@ -1,27 +1,32 @@
-﻿<div class="contact-search-box mb-3">
-    <div class="input-group input-group-sm shadow-sm">
-        <span class="input-group-text bg-white border-end-0">
-            <i class="bi bi-search text-muted"></i>
+﻿<div class="glass-search-container mb-3">
+    <div class="glass-input-group shadow-lg">
+        @* --- Search Icon --- *@
+        <span class="glass-icon-box">
+            <i class="bi bi-search text-neon-green"></i>
         </span>
+
+        @* --- The Input Field --- *@
         <input type="text"
-               class="form-control border-start-0 ps-0"
+               class="glass-input"
                placeholder="Search Sage X3 Contacts..."
                @bind-value="SearchTerm"
                @bind-value:event="oninput"
                @onkeyup="HandleSearch" />
 
+        @* --- Clear Button --- *@
         @if (!string.IsNullOrEmpty(SearchTerm))
         {
-            <button class="btn btn-outline-secondary border-start-0" @onclick="ClearSearch">
-                <i class="bi bi-x"></i>
+            <button class="glass-clear-btn" @onclick="ClearSearch">
+                <i class="bi bi-x-lg"></i>
             </button>
         }
     </div>
 
+    @* --- Neon Progress Bar --- *@
     @if (_isSearching)
     {
-        <div class="progress mt-1" style="height: 2px;">
-            <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 100%"></div>
+        <div class="glass-progress-track mt-1">
+            <div class="glass-progress-bar-neon"></div>
         </div>
     }
 </div>
@@ -30,13 +35,13 @@
     private string SearchTerm { get; set; } = "";
     private bool _isSearching = false;
 
-    // This allows the parent page to receive the filtered results
     [Parameter] public EventCallback<string> OnSearchChanged { get; set; }
 
     private async Task HandleSearch()
     {
         _isSearching = true;
-        // Debounce simulation: wait a moment for the user to stop typing
+
+        // Wait 300ms so we don't spam the Sage X3 Service
         await Task.Delay(300);
 
         await OnSearchChanged.InvokeAsync(SearchTerm);

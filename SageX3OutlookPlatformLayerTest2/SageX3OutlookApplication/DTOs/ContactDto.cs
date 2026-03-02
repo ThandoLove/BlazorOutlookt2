@@ -14,8 +14,6 @@ public class ContactDto
 
     public string Phone { get; set; } = string.Empty;
 
-    public string Company { get; set; } = string.Empty;
-
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     // New Fields for your plan

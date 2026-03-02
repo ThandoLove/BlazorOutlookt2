@@ -17,7 +17,6 @@ public class ApiClient : IApiClient
 
     public async Task<List<TaskDto>> GetTasksAsync(CancellationToken ct = default)
     {
-        // Adjust "api/tasks" to match your actual API controller route
         return await _http.GetFromJsonAsync<List<TaskDto>>("api/tasks", ct) ?? new List<TaskDto>();
     }
 
@@ -52,20 +51,23 @@ public class ApiClient : IApiClient
         var response = await _http.PostAsJsonAsync("api/attachments/upload", request, ct);
         return await response.Content.ReadFromJsonAsync<ApiResponse<object>>(cancellationToken: ct) ?? ApiResponse<object>.Fail("No response");
     }
-    // Add this inside public class ApiClient : IApiClient { ... }
+
     public async Task<List<AuditLogDto>> GetAuditLogsAsync(CancellationToken ct = default)
     {
-        // Ensure the endpoint "api/audit" matches your API controller's route
         return await _http.GetFromJsonAsync<List<AuditLogDto>>("api/audit", ct)
                ?? new List<AuditLogDto>();
     }
 
     public async Task<List<KnowledgeDto>> GetKnowledgeAsync(CancellationToken ct = default)
     {
-        // Ensure "api/knowledge" matches your API controller's route
         return await _http.GetFromJsonAsync<List<KnowledgeDto>>("api/knowledge", ct)
                ?? new List<KnowledgeDto>();
     }
 
-
+    // This method is now properly part of the main class
+    public async Task<List<ContactDto>> GetContactsAsync(CancellationToken ct = default)
+    {
+        return await _http.GetFromJsonAsync<List<ContactDto>>("api/contacts", ct)
+               ?? new List<ContactDto>();
+    }
 }

@@ -1,0 +1,102 @@
+﻿/* Mesh Gradient matched to Dashboard Image */
+.outlook-hub-viewport {
+    background: radial-gradient(at 0% 0%, #4f46e5 45%, transparent 85%), radial-gradient(at 100% 0%, #7c3aed 45%, transparent 85%), radial-gradient(at 100% 100%, #3b82f6 45%, transparent 85%), #f1f5f9;
+    min-height: 100vh;
+    padding: 25px;
+    font-family: 'Segoe UI', sans-serif;
+    color: #1e293b;
+}
+
+/* Base Glassmorphic Panel */
+.glass-panel {
+    background: rgba(255, 255, 255, 0.45);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+}
+
+/* Dashboard Hierarchy */
+.hub-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 25px;
+}
+
+.dashboard-body {
+    display: grid;
+    grid-template-columns: 260px 1fr 300px;
+    gap: 20px;
+    align-items: start;
+}
+
+.tier-center {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+/* Personal Task Cards */
+.task-card {
+    background: rgba(255, 255, 255, 0.65);
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 12px;
+    border-left: 5px solid #6366f1;
+    transition: transform 0.2s;
+}
+
+    .task-card:hover {
+        transform: translateY(-2px);
+    }
+
+/* Color Indicators from Image */
+.pending-border {
+    border-left-color: #f59e0b;
+}
+/* Inbox Amber */
+.active-border {
+    border-left-color: #3b82f6;
+}
+/* Active Blue */
+.done-border {
+    border-left-color: #10b981;
+}
+/* Completed Green */
+
+/* UI Buttons & Text */
+.btn-accept {
+    background: #2563eb;
+    color: white;
+    border: none;
+    width: 100%;
+    padding: 8px;
+    border-radius: 6px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.btn-flag {
+    background: #0d9488;
+    color: white;
+    border: none;
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+.lock-tag {
+    color: #be185d;
+    font-size: 0.65rem;
+    font-weight: 800;
+    display: block;
+}
+
+.active-dot::before {
+    content: "●";
+    color: #10b981;
+    margin-right: 5px;
+}

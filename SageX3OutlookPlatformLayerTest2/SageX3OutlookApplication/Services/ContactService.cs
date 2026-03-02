@@ -81,7 +81,7 @@ public class ContactService : IContactService
             LastName = entity.LastName,
             Email = entity.Email,
             Phone = entity.Phone,
-            Company = entity.Company ?? string.Empty,
+            CompanyName = entity.Company ?? string.Empty,
             CreatedAt = entity.CreatedAt
         };
     }

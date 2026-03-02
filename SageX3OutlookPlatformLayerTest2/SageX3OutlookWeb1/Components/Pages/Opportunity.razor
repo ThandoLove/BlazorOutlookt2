@@ -6,11 +6,22 @@
 <div class="p-3">
     <h6 class="fw-bold mb-3">Sales Opportunities</h6>
 
-    @if (_opps == null)
+    @* --- 1. ERROR DISPLAY: Shows you EXACTLY why the page is failing --- *@
+    @if (!string.IsNullOrEmpty(_errorMessage))
     {
-        <div class="text-center mt-5"><div class="spinner-border text-success"></div></div>
+        <div class="alert alert-danger small shadow-sm">
+            <strong>Error:</strong> @_errorMessage
+        </div>
     }
-    else
+
+    @if (_opps == null && string.IsNullOrEmpty(_errorMessage))
+    {
+        <div class="text-center mt-5">
+            <div class="spinner-border text-success"></div>
+            <p class="text-muted mt-2">Loading Opportunities...</p>
+        </div>
+    }
+    else if (_opps != null && _opps.Any())
     {
         @foreach (var opp in _opps)
         {
@@ -28,10 +39,31 @@
             </div>
         }
     }
+    else if (_opps != null && !_opps.Any() && string.IsNullOrEmpty(_errorMessage))
+    {
+        <div class="text-center py-5 text-muted">
+            No opportunities found in Sage X3.
+        </div>
+    }
 </div>
 
 @code {
     private List<OpportunityDto>? _opps;
-    protected override async Task OnInitializedAsync() => _opps = await OppService.GetAllAsync();
-}
+    private string? _errorMessage;
 
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            // --- 2. THE SAFE FETCH: Stops the "Round and Round" spinner if it fails ---
+            _opps = await OppService.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            // --- 3. THE FALLBACK: Prevents the blank white screen ---
+            _errorMessage = "Opportunity Load Failed: " + ex.Message;
+            _opps = new List<OpportunityDto>(); // Clear list to stop the spinner
+            Console.WriteLine($"[CRITICAL ERROR] {ex}");
+        }
+    }
+}

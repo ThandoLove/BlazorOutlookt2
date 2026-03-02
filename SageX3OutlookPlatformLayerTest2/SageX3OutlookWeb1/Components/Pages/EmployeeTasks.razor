@@ -1,0 +1,165 @@
+﻿@page "/employee-tasks"
+@using Microsoft.AspNetCore.Components.Authorization
+@using SageX3OutlookApplication.DTOs
+@using SageX3OutlookApplication.Requests.TasksR
+@using SageX3OutlookWeb1.Apiservices
+@using OutlookStatus = SageX3OutlookDomain.Enums.TaskStatus
+@inject IApiClient ApiClient
+@inject IJSRuntime JS
+
+<div class="outlook-hub-viewport">
+    @* --- TOP HEADER: Search & Integrated Profiles --- *@
+    <header class="hub-header">
+        <div class="glass-panel search-box">
+            <input type="text" placeholder="SEARCH..." />
+            <span class="search-icon">🔍</span>
+        </div>
+
+        <div class="profiles-container">
+            @* Identity: Alex Turner *@
+            <div class="glass-panel id-card">
+                <div class="avatar">AT</div>
+                <div class="info">
+                    <span class="label">Employee:</span>
+                    <strong>Alex Turner</strong>
+                    <span class="sub">Dept: UX Design</span>
+                </div>
+            </div>
+
+            @* ERP SYNC: Read-only Context (Jane Doe) *@
+            <div class="glass-panel id-card customer-lock">
+                <div class="avatar customer-bg">JD</div>
+                <div class="info">
+                    <span class="label">Customer:</span>
+                    <strong>Jane Doe</strong>
+                    <span class="lock-tag">(READ-ONLY - DATA CANNOT BE MODIFIED)</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-body">
+        @* --- TIER 1: CLIENT VIEW (Static Background Access) --- *@
+        <aside class="tier-left">
+            <div class="glass-panel full-height">
+                <div class="tier-label">Client View <span class="badge-static">STATIC VIEW</span></div>
+                <div class="erp-details">
+                    <p>Sender Type: <strong>Customer</strong></p>
+                    <p>Customer Since: <strong>Jan 15, 2021</strong></p>
+                    <hr class="divider" />
+                    <h6>Ticket History</h6>
+                    <div class="history-block">
+                        <div class="stat-main">12 Tickets</div>
+                        <div class="stat-sub">(1 Open, 11 Resolved)</div>
+                    </div>
+                    <div class="escalation-row mt-3">
+                        <span>Urgent Escalation</span>
+                        <div class="toggle-ui"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        @* --- TIER 2: PERSONAL TASK BOARD (3-Column Kanban) --- *@
+        <section class="tier-center">
+            @* COLUMN 1: INBOX (Status == Pending) *@
+            <div class="glass-panel kanban-col task-col-dropzone" data-status="Pending">
+                <h6 class="col-title">INBOX: ACCEPT NEW <br /><small>(Pending)</small></h6>
+                @foreach (var t in _tasks.Where(x => x.Status == OutlookStatus.Pending))
+                {
+                    <div class="task-card pending-border task-item-card" draggable="true" data-id="@t.Id">
+                        <div class="card-content">
+                            <span class="t-label">Task Title</span>
+                            <strong>@t.Subject</strong>
+                            <p class="small">Assigned to: [Pending]</p>
+                            <button class="btn-accept" @onclick="() => UpdateStatus(t, OutlookStatus.InProgress)">[Accept Task]</button>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @* COLUMN 2: MY ACTIVE TASKS (Status == InProgress) *@
+            <div class="glass-panel kanban-col task-col-dropzone" data-status="InProgress">
+                <h6 class="col-title">MY ACTIVE TASKS</h6>
+                @foreach (var t in _tasks.Where(x => x.Status == OutlookStatus.InProgress))
+                {
+                    <div class="task-card active-border task-item-card" draggable="true" data-id="@t.Id">
+                        <div class="card-content">
+                            <span class="t-label">Task Title</span>
+                            <strong>@t.Subject</strong>
+                            <p class="small">Assigned to: A. Turner</p>
+                            <div class="status-indicator active-dot">Active</div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @* COLUMN 3: MY COMPLETED TASKS (Status == Completed) *@
+            <div class="glass-panel kanban-col task-col-dropzone" data-status="Completed">
+                <h6 class="col-title">MY COMPLETED TASKS</h6>
+                @foreach (var t in _tasks.Where(x => x.Status == OutlookStatus.Completed))
+                {
+                    <div class="task-card done-border task-item-card" draggable="true" data-id="@t.Id">
+                        <div class="card-content">
+                            <span class="t-label">Task Title</span>
+                            <strong>@t.Subject</strong>
+                            <span class="badge-done">✔ Done</span>
+                            <p class="small">Completed by: A. Turner</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+
+        @* --- TIER 3: PERSONAL CONTROLS (Escalation/Delegation) --- *@
+        <aside class="tier-right">
+            <div class="glass-panel control-unit help-bg">
+                <h6>HELP REQUESTS</h6>
+                <button class="btn-flag" @onclick='() => Console.WriteLine("Admin Escalated")'>🚩 [FLAG CURRENT TASK ASSISTANCE]</button>
+                <p class="hint-text mt-2">Flag current task for supervisor support when encountering obstacles.</p>
+            </div>
+
+            <div class="glass-panel control-unit mt-3">
+                <h6>PEER DELEGATION & COLLABORATION (LIMITED)</h6>
+                <label class="small">Hand-off to Designated Peers:</label>
+                <select class="peer-select mt-1">
+                    <option>Liam Chen</option>
+                    <option>Sarah Jones</option>
+                    <option>Marcus Lee</option>
+                </select>
+                <button class="btn-delegate mt-2">[DELEGATE TASK TO PEER]</button>
+            </div>
+        </aside>
+    </div>
+</div>
+
+@code {
+    private List<TaskDto> _tasks = new();
+
+    protected override async Task OnInitializedAsync() => _tasks = await ApiClient.GetTasksAsync();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JS.InvokeVoidAsync("initializeTaskDragAndDrop", DotNetObjectReference.Create(this));
+        }
+    }
+
+    [JSInvokable]
+    public async Task UpdateTaskStatusFromJS(string taskId, string newStatus)
+    {
+        var task = _tasks.FirstOrDefault(t => t.Id.ToString() == taskId);
+        if (task != null && Enum.TryParse<OutlookStatus>(newStatus, out var statusEnum))
+        {
+            await UpdateStatus(task, statusEnum);
+        }
+    }
+
+    private async Task UpdateStatus(TaskDto t, OutlookStatus status)
+    {
+        t.Status = status;
+        await ApiClient.CreateTaskAsync(new CreateTaskRequest { Subject = t.Subject, Status = status.ToString() });
+        StateHasChanged();
+    }
+}

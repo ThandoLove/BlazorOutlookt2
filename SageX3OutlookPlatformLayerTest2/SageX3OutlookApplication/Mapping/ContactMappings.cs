@@ -16,7 +16,7 @@ public static class ContactMappings
             LastName = contact.LastName,
             Email = contact.Email,
             Phone = contact.Phone,
-            Company = contact.Company ?? string.Empty,
+            CompanyName = contact.Company ?? string.Empty,
             CreatedAt = contact.CreatedAt
         };
     }

@@ -1,0 +1,35 @@
+﻿@page "/landing"
+@using SageX3OutlookApplication.Interfaces
+@inject IAuditService AuditService
+@inject NavigationManager Nav
+
+<div class="landing-outer-bg">
+    <div class="landing-inner-card shadow-lg">
+        <div class="text-center">
+            <h6 class="text-muted fw-bold mb-1">Sage X3 Connector login</h6>
+            <p class="small text-muted mb-5">Welcome to the Sage<br />connector</p>
+
+            <div class="d-flex justify-content-center">
+                @* This button triggers the navigation and logs the attempt *@
+                <button class="btn-sage-circle shadow" @onclick="HandleStartLogin">
+                    Login
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private async Task HandleStartLogin()
+    {
+        // ✅ INJECTION IN USE: Log the interaction before moving to the login page
+        try
+        {
+            await AuditService.LogActionAsync("Landing Page Access", "User clicked Login button on landing page", "Outlook Add-in");
+        }
+        catch { /* Fallback if audit service fails in standalone mode */ }
+
+        Nav.NavigateTo("/login");
+    }
+}
+

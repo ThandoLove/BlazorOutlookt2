@@ -5,19 +5,30 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
-    <ResourcePreloader />
+
+    @* 1. Use the new .NET 10/9 Assets way for Bootstrap *@
     <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />
-    <link rel="stylesheet" href="@Assets["app.css"]" />
+
+    @* 2. Use the leading slash for your custom app.css so it works in the iframe *@
+    <link rel="stylesheet" href="/app.css" />
+
+    @* 3. Only load the scoped styles once *@
     <link rel="stylesheet" href="@Assets["SageX3OutlookWeb1.styles.css"]" />
+
     <ImportMap />
     <link rel="icon" type="image/png" href="favicon.png" />
-    <HeadOutlet />
+    <HeadOutlet @rendermode="new InteractiveServerRenderMode(prerender: false)" />
 </head>
 
+
 <body>
-    <Routes />
+    @* Prerender disabled to allow JS Interop in browser testing *@
+    <Routes @rendermode="new InteractiveServerRenderMode(prerender: false)" />
+
     <ReconnectModal />
-    <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script src="_framework/blazor.web.js"></script>
+    @* Corrected: Removed extra > *@
+    <script src="js/sageInterop.js"></script>
 </body>
 
 </html>

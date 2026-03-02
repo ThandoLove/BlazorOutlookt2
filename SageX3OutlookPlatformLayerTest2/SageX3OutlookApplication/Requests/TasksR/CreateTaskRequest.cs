@@ -11,5 +11,9 @@ public class CreateTaskRequest
     public DateTime DueDate { get; set; }
     public Guid AssignedToUserId { get; set; }
     public string? Subject { get; set; }
-    public string? AssignedTo { get;  set; }
+    public string? AssignedTo { get; set; }
+
+    public string Priority { get; set; } = "Medium";
+    public string Status { get; set; } = "Open";
+    public DateTime StartDate { get; set; } = DateTime.Now;
 }

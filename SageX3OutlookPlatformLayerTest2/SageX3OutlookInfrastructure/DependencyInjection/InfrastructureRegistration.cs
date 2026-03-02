@@ -1,11 +1,13 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Configuration; // 1. Added for IConfiguration
+﻿using Microsoft.Extensions.Configuration; // 1. Added for IConfiguration
+using Microsoft.Extensions.DependencyInjection;
 using SageX3OutlookApplication.Interfaces;
 using SageX3OutlookApplication.Services;
+using SageX3OutlookDomain.Persistence.Repositories;
 using SageX3OutlookInfrastructure.Caching;
 using SageX3OutlookInfrastructure.ERP_Authentication;
 using SageX3OutlookInfrastructure.Persistence.Repositories;
 using SageX3OutlookInfrastructure.SageX3;
+using System.Reflection;
 
 namespace SageX3OutlookInfrastructure.DependencyInjection;
 
@@ -40,6 +42,20 @@ public static class InfrastructureRegistration
         services.AddScoped<IAuditLogRepository, AuditRepository>();
         services.AddScoped<IOpportunityRepository, OpportunityRepository>();
         services.AddScoped<IKnowledgeRepository, KnowledgeRepository>();
+    
+        services.AddScoped<IWorkFlowRepository, WorkflowRepository>();
+        services.AddScoped<IEmailRepository, EmailRepository>();
+        services.AddScoped<IAutoLinkRepository, AutoLinkRepository>();
+       
+        services.AddScoped<IAttachmentRepository, AttachmentRepository>(); // AttachmentRepository.cs
+        services.AddScoped<IAutoLinkRepository, AutoLinkRepository>();     // AutoLinkRepository.cs
+        services.AddScoped<IContactRepository, ContactRepository>();       // ContactRepository.cs
+        services.AddScoped<IEmailRepository, EmailRepository>();           // EmailRepository.cs
+        services.AddScoped<ITaskRepository, TaskRepository>();             // TaskRepository.cs
+        services.AddScoped<IUserRepository, UserRepository>();             // UserRepository.cs
+        services.AddScoped<IWorkFlowRepository, WorkflowRepository>();     // WorkflowRepository.cs
+
+
 
         return services;
     }

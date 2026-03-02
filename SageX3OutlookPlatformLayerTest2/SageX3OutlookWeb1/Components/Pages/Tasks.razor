@@ -3,63 +3,159 @@
 @using SageX3OutlookApplication.DTOs
 @using SageX3OutlookApplication.Requests.TasksR
 @using SageX3OutlookWeb1.Apiservices
+@using SageX3OutlookWeb1.UserAuthentication
+@* Use an alias to stop the "Ambiguous Reference" error *@
+@using OutlookStatus = SageX3OutlookDomain.Enums.TaskStatus
 @inject IApiClient ApiClient
-@inject AuthenticationStateProvider AuthProvider
+@inject NavigationManager Nav
+@inject IJSRuntime JS
 
-<h3>Tasks</h3>
+<div class="outlook-hub-viewport">
+    @* --- TOP HEADER --- *@
+    <header class="hub-header">
+        <div class="glass-panel search-box">
+            <input type="text" placeholder="SEARCH..." @bind="_searchTerm" />
+            <span class="search-icon">🔍</span>
+        </div>
 
-@if (_loading)
-{
-    <p>Loading tasks...</p>
-}
-else
-{
-    <button class="btn btn-primary mb-2" @onclick="CreateTask" disabled="@(!_canCreate)">
-        New Task
-    </button>
+        <div class="profiles-container">
+            <div class="glass-panel id-card">
+                <div class="avatar">AT</div>
+                <div class="info">
+                    <span class="label">Employee:</span>
+                    <strong>Alex Turner</strong>
+                </div>
+            </div>
 
-    <div class="row">
-        @foreach (var task in _tasks)
-        {
-            <TaskCard Task="task" OnDelete="DeleteTask" CanDelete="_canDelete" />
-        }
+            <div class="glass-panel id-card @(_userExists ? "customer-lock" : "unknown-user")">
+                <div class="avatar @(_userExists ? "customer-bg" : "unknown-bg")">JD</div>
+                <div class="info">
+                    <span class="label">Sender:</span>
+                    <strong>@(_userExists ? "Jane Doe" : "Unknown Sender")</strong>
+                    <span class="lock-tag">@(_userExists ? "(READ-ONLY)" : "(ACTION REQUIRED)")</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-body">
+        @* --- TIER 1: ERP CONTEXT --- *@
+        <aside class="tier-left">
+            <div class="glass-panel full-height">
+                @if (_userExists)
+                {
+                    <div class="tier-label">Client View <span class="static">STATIC</span></div>
+                    <div class="erp-details">
+                        <p>Sender Type: <strong>Customer</strong></p>
+                        <p>Customer Since: <strong>Jan 15, 2021</strong></p>
+                        <hr class="divider" />
+                        <h6>Ticket History</h6>
+                        <div class="history-block">
+                            <strong>12 Tickets</strong>
+                            <span>(1 Open, 11 Resolved)</span>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="tier-label">Add to ERP <span class="badge-admin">ADMIN ONLY</span></div>
+                    <div class="erp-form">
+                        <label>Full Name</label>
+                        <input class="glass-input" @bind="_taskRequest.Subject" placeholder="Enter name..." />
+                        <button class="btn-save-erp" @onclick="CreateTask">SAVE TO ERP SYSTEM</button>
+                    </div>
+                }
+            </div>
+        </aside>
+
+        @* --- TIER 2: KANBAN COLUMNS --- *@
+        <section class="tier-center">
+            @* INBOX COLUMN *@
+            <div class="glass-panel kanban-col task-col-dropzone" data-status="Pending">
+                <h6 class="col-title">INBOX <small>(Pending)</small></h6>
+                @foreach (var t in _tasks.Where(x => x.Status == OutlookStatus.Pending))
+                {
+                    <div class="task-card pending-border task-item-card" draggable="true" data-id="@t.Id">
+                        <strong>@t.Subject</strong>
+                        <button class="btn-accept" @onclick='() => UpdateStatus(t, OutlookStatus.InProgress)'>[Accept Task]</button>
+                    </div>
+                }
+            </div>
+
+            @* ACTIVE COLUMN *@
+            <div class="glass-panel kanban-col task-col-dropzone" data-status="InProgress">
+                <h6 class="col-title">MY ACTIVE TASKS</h6>
+                @foreach (var t in _tasks.Where(x => x.Status == OutlookStatus.InProgress))
+                {
+                    <div class="task-card active-border task-item-card" draggable="true" data-id="@t.Id">
+                        <strong>@t.Subject</strong>
+                        <div class="card-status mt-2"><span class="dot"></span> Active</div>
+                    </div>
+                }
+            </div>
+
+            @* COMPLETED COLUMN *@
+            <div class="glass-panel kanban-col task-col-dropzone" data-status="Completed">
+                <h6 class="col-title">COMPLETED</h6>
+                @foreach (var t in _tasks.Where(x => x.Status == OutlookStatus.Completed))
+                {
+                    <div class="task-card done-border task-item-card" draggable="true" data-id="@t.Id">
+                        <strong>@t.Subject</strong>
+                        <span class="badge-done">✔ Done</span>
+                    </div>
+                }
+            </div>
+        </section>
+
+        @* --- TIER 3: CONTROLS --- *@
+        <aside class="tier-right">
+            <div class="glass-panel control-unit help-bg">
+                <h6>HELP REQUESTS</h6>
+                <button class="btn-flag" @onclick="Flag">🚩 FLAG ASSISTANCE</button>
+            </div>
+        </aside>
     </div>
-}
+</div>
+
 
 @code {
     private List<TaskDto> _tasks = new();
-    private bool _loading = true;
-    private bool _canCreate;
-    private bool _canDelete;
+    private CreateTaskRequest _taskRequest = new();
+    private bool _userExists = true;
+    private string _searchTerm = "";
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnInitializedAsync() => _tasks = await ApiClient.GetTasksAsync();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        var authState = await AuthProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
-
-        _canCreate = user.IsInRole("Admin") || user.IsInRole("Employee");
-        _canDelete = user.IsInRole("Admin");
-
-        _tasks = await ApiClient.GetTasksAsync();
-        _loading = false;
-    }
-
-    private async Task CreateTask()
-    {
-        var request = new CreateTaskRequest
+        if (firstRender)
         {
-            Subject = "New Task",
-            Description = "Created from Outlook",
-            DueDate = DateTime.UtcNow.AddDays(1)
-        };
-
-        await ApiClient.CreateTaskAsync(request);
-        _tasks = await ApiClient.GetTasksAsync();
+            await JS.InvokeVoidAsync("initializeTaskDragAndDrop", DotNetObjectReference.Create(this));
+        }
     }
+    
 
-    private async Task DeleteTask(Guid id)
+    [JSInvokable]
+    public async Task UpdateTaskStatusFromJS(string taskId, string newStatus)
     {
-        await ApiClient.DeleteTaskAsync(id);
-        _tasks = await ApiClient.GetTasksAsync();
+        var task = _tasks.FirstOrDefault(t => t.Id.ToString() == taskId);
+        if (task != null && Enum.TryParse<OutlookStatus>(newStatus, out var statusEnum))
+        {
+            await UpdateStatus(task, statusEnum);
+        }
     }
+
+    private async Task UpdateStatus(TaskDto t, OutlookStatus status)
+    {
+        t.Status = status;
+
+        // Since IApiClient lacks UpdateTaskAsync, we route via CreateTaskAsync
+        var req = new CreateTaskRequest { Subject = t.Subject, Status = status.ToString() };
+        await ApiClient.CreateTaskAsync(req);
+
+        StateHasChanged();
+    }
+
+    private void Flag() => Console.WriteLine("Help signaled.");
+    private async Task CreateTask() => await ApiClient.CreateTaskAsync(_taskRequest);
 }

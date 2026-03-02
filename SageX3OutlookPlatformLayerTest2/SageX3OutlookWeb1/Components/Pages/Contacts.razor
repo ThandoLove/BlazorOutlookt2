@@ -2,67 +2,85 @@
 @using SageX3OutlookApplication.Interfaces
 @using SageX3OutlookApplication.DTOs
 @inject IContactService ContactService
+@inject NavigationManager Nav
 
-<div class="p-3">
-    <div class="d-flex justify-content-between align-items-center mb-2">
-        <h6 class="fw-bold m-0">Sage X3 Contacts</h6>
-        <a href="/" class="btn btn-sm btn-outline-primary">+ New</a>
+<div class="taskpane-container dashboard-modern p-3">
+    @* --- Header --- *@
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold m-0 text-neon-green">Sage X3 Contacts</h6>
+        <button class="btn btn-sm btn-outline-light rounded-pill px-3" @onclick='() => Nav.NavigateTo("/check-contact")'>+ New</button>
     </div>
 
-    <!-- 1. PLACED THE SEARCH COMPONENT HERE -->
-    <ContactSearchComponent OnSearchChanged="FilterContacts" />
+    @* --- Error Handling --- *@
+    @if (!string.IsNullOrEmpty(_errorMessage))
+    {
+        <div class="glass-widget border-danger mb-3 p-2 small text-white text-center">
+            <i class="bi bi-exclamation-triangle me-1"></i> @_errorMessage
+        </div>
+    }
 
-    @if (_contacts == null)
-    {
-        <div class="text-center mt-5"><div class="spinner-border text-primary"></div></div>
-    }
-    else if (!_filteredContacts.Any())
-    {
-        <div class="text-center py-4 text-muted small">No contacts match your search.</div>
-    }
-    else
-    {
-        <!-- 2. CHANGED LOOP TO USE _filteredContacts -->
-        @foreach (var contact in _filteredContacts)
+    @* --- Search --- *@
+    <div class="glass-search mb-3">
+        <ContactSearchComponent OnSearchChanged="FilterContacts" />
+    </div>
+
+    @* --- List Rendering --- *@
+    <div class="contact-list-scroll">
+        @if (_contacts == null && string.IsNullOrEmpty(_errorMessage))
         {
-            <div class="card mb-2 border-0 shadow-sm p-2">
-                <div class="d-flex justify-content-between">
-                    <strong>@contact.FullName</strong>
-                    <span class="badge bg-light text-dark border small">@contact.ServerName</span>
-                </div>
-                <small class="text-muted">@contact.Email</small>
+            <div class="glass-widget text-center py-5">
+                <div class="spinner-border text-neon-green"></div>
             </div>
         }
-    }
+        else if (!_filteredContacts.Any())
+        {
+            <div class="glass-widget text-center py-4 opacity-75 small">No contacts found.</div>
+        }
+        else
+        {
+            @foreach (var contact in _filteredContacts)
+            {
+                <div class="glass-widget p-3 mb-2 interactive-card" @onclick='() => Nav.NavigateTo($"/client-dashboard/{contact.Email}")'>
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <strong class="d-block">@contact.FullName</strong>
+                            <small class="opacity-75">@contact.Email</small>
+                        </div>
+                        <span class="badge glass-badge text-neon-green">@contact.ServerName</span>
+                    </div>
+                </div>
+            }
+        }
+    </div>
 </div>
 
 @code {
     private List<ContactDto>? _contacts;
     private List<ContactDto> _filteredContacts = new();
+    private string? _errorMessage;
 
     protected override async Task OnInitializedAsync()
     {
-        _contacts = await ContactService.GetAllAsync();
-        _filteredContacts = _contacts ?? new();
+        try
+        {
+            _contacts = await ContactService.GetAllAsync();
+            _filteredContacts = _contacts ?? new();
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = "Load Failed: Check Sage Connection";
+            _contacts = new();
+            Console.WriteLine($"[CRITICAL] {ex.Message}");
+        }
     }
 
-    // 3. ADDED FILTER LOGIC
     private void FilterContacts(string searchTerm)
     {
         if (_contacts == null) return;
-
-        if (string.IsNullOrWhiteSpace(searchTerm))
-        {
-            _filteredContacts = _contacts;
-        }
-        else
-        {
-            _filteredContacts = _contacts
-                .Where(c => (c.FullName?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) || 
-                            (c.Email?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false))
-                .ToList();
-        }
-        
+        _filteredContacts = string.IsNullOrWhiteSpace(searchTerm)
+            ? _contacts
+            : _contacts.Where(c => (c.FullName?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                                   (c.Email?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false)).ToList();
         StateHasChanged();
     }
 }

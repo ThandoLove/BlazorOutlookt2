@@ -1,0 +1,40 @@
+﻿@page "/task-dashboard"
+@using Microsoft.AspNetCore.Components.Authorization
+@inject AuthenticationStateProvider AuthProvider
+
+@if (_loading)
+{
+    <div class="glass-loader">Loading Workspace...</div>
+}
+else
+{
+    @if (_isAdmin)
+    {
+        @* This renders the Admin Dashboard with ERP write-access *@
+        <Tasks /> 
+    }
+    else
+    {
+        @* This renders the Employee Personal Dashboard from the image *@
+        <EmployeeTasks />
+    }
+}
+
+@code {
+    private bool _isAdmin;
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        // LOGIC: Check email or Role to determine view
+        var email = user.Identity?.Name ?? "";
+        
+        // You can check by string contains or by actual Role
+        _isAdmin = email.Contains("admin") || user.IsInRole("Admin");
+
+        _loading = false;
+    }
+}

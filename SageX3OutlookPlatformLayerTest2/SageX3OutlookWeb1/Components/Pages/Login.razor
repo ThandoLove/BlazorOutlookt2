@@ -3,36 +3,44 @@
 @inject ISageAuthService AuthService
 @inject NavigationManager Nav
 
-<div class="container p-4 text-center">
-    <img src="images/sage-logo.png" alt="Sage" style="width: 100px;" class="mb-4" />
-    <h4 class="mb-4">Sage X3 Login</h4>
-
-    <div class="card p-3 shadow-sm border-0">
-        <div class="mb-3 text-start">
-            <label class="form-label small">Username</label>
-            <input type="text" class="form-control" @bind="_username" />
-        </div>
-        <div class="mb-3 text-start">
-            <label class="form-label small">Password</label>
-            <input type="password" class="form-control" @bind="_password" />
+<div class="taskpane-container bg-sage-dark d-flex justify-content-center align-items-center" style="height: 100vh; padding: 20px;">
+    <div class="card shadow-lg border-0 p-4 w-100" style="border-radius: 20px; max-width: 300px;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="small fw-bold">Login page</span>
+            <div class="diamond-logo-sm">Sage X3 Logo</div>
         </div>
 
+        @* --- 1. USERNAME BINDING --- *@
+        <div class="mb-3 text-start">
+            <label class="form-label x-small">User Name:</label>
+            <input type="text" class="form-control form-control-sm bg-light" @bind="_username" placeholder="jrtruter" />
+        </div>
+
+        @* --- 2. PASSWORD BINDING --- *@
+        <div class="mb-3 text-start">
+            <label class="form-label x-small">Password:</label>
+            <input type="password" class="form-control form-control-sm bg-light" @bind="_password" />
+        </div>
+
+        @* --- 3. ERROR DISPLAY (Fixes the _error warning) --- *@
         @if (!string.IsNullOrEmpty(_error))
         {
-            <div class="alert alert-danger small p-2">@_error</div>
+            <div class="alert alert-danger p-1 x-small text-center">@_error</div>
         }
 
-        <button class="btn btn-primary w-100 py-2" @onclick="HandleLogin" disabled="@_loading">
+        @* --- 4. LOADING SPINNER (Fixes the _loading warning) --- *@
+        <button class="btn-sage-green w-100 mb-2" @onclick="HandleLogin" disabled="@_loading">
             @if (_loading)
             {
                 <span class="spinner-border spinner-border-sm"></span>
             }
             else
             {
-
-                <span>Connect to Sage</span>
+                <span>SIGN IN</span>
             }
         </button>
+
+        <a href="#" class="text-decoration-none x-small text-primary">Forgot Password?</a>
     </div>
 </div>
 
@@ -44,10 +52,28 @@
 
     private async Task HandleLogin()
     {
+        _error = null; // Clear previous errors
         _loading = true;
-        var result = await AuthService.AuthenticateAsync(_username, _password);
-        if (result != null) Nav.NavigateTo("/");
-        else _error = "Invalid Sage credentials.";
-        _loading = false;
+
+        try
+        {
+            var result = await AuthService.AuthenticateAsync(_username, _password);
+            if (result != null)
+            {
+                Nav.NavigateTo("/dashboard");
+            }
+            else
+            {
+                _error = "Invalid Sage credentials.";
+            }
+        }
+        catch (Exception ex)
+        {
+            _error = "Connection failed: " + ex.Message;
+        }
+        finally
+        {
+            _loading = false;
+        }
     }
 }

@@ -1,23 +1,66 @@
 ﻿@inherits LayoutComponentBase
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
+<div class="page dashboard-modern p-0" style="overflow: hidden; height: 100vh; display: flex; flex-direction: column;">
+    <div class="d-flex h-100 w-100">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar-static glass-panel @(isExpanded ? "sidebar-expanded" : "")" style="flex-shrink: 0; transition: width 0.3s ease; background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border-right: 1px solid rgba(255,255,255,0.1);">
+            <div class="sidebar-brand py-4 text-center d-flex align-items-center justify-content-center">
+                <h5 class="fw-bold m-0 text-white" style="letter-spacing: 2px;">@(isExpanded ? "SAGE X3" : "X3")</h5>
+                <button class="btn btn-sm text-white border-0 p-0 ms-2" @onclick="ToggleSidebar">
+                    <i class="bi @(isExpanded ? "bi-x-lg" : "bi-list")" style="font-size: 1.2rem;"></i>
+                </button>
+            </div>
+
+            <nav class="nav flex-column nav-pills px-2">
+                <NavLink class="nav-link text-white py-3" href="dashboard" Match="NavLinkMatch.All">
+                    <i class="bi bi-grid-1x2-fill me-2"></i> @(isExpanded ? "Hub" : "")
+                </NavLink>
+                <NavLink class="nav-link text-white py-3" href="contacts">
+                    <i class="bi bi-person-badge me-2"></i> @(isExpanded ? "Contacts" : "")
+                </NavLink>
+                <NavLink class="nav-link text-white py-3" href="leads">
+                    <i class="bi bi-funnel me-2"></i> @(isExpanded ? "Leads" : "")
+                </NavLink>
+                <NavLink class="nav-link text-white py-3" href="opportunity">
+                    <i class="bi bi-graph-up-arrow me-2"></i> @(isExpanded ? "Opps" : "")
+                </NavLink>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="main-viewport d-flex flex-column flex-grow-1" style="min-width: 0;">
+
+            <!-- HEADER -->
+            <header class="hub-header mx-3 mt-3 mb-2 glass-panel shadow-sm d-flex align-items-center justify-content-between p-2" style="background: rgba(255,255,255,0.1); border-radius: 15px; border: 1px solid rgba(255,255,255,0.1);">
+                <div class="header-search flex-grow-1 me-3 d-flex align-items-center">
+                    <i class="bi bi-search ms-2 text-white"></i>
+                    <input type="text" placeholder="Global Sage Search..." class="header-input w-100 border-0 bg-transparent text-white ms-2" style="outline: none;" />
+                </div>
+                <div class="header-user d-flex align-items-center text-white">
+                    <div class="user-text text-end me-3 d-none d-sm-block">
+                        <p class="user-name m-0 fw-bold" style="font-size: 0.9rem;">Sarah Jenkins</p>
+                        <small class="user-role opacity-75" style="font-size: 0.7rem;">Outlook Owner</small>
+                    </div>
+                    <div class="avatar-circle-glow" style="width: 35px; height: 35px; background: #39FF14; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #004F24; font-weight: bold; box-shadow: 0 0 10px rgba(57, 255, 20, 0.5);">SJ</div>
+                </div>
+            </header>
+
+            <!-- DYNAMIC BODY -->
+            <section class="content-body px-3 flex-grow-1" style="overflow-y: auto;">
+                @Body
+            </section>
+
+            <!-- STICKY GLOBAL ACTIONS -->
+            <footer class="hub-footer mx-3 mb-3 glass-panel d-flex justify-content-around p-2" style="background: rgba(255,255,255,0.1); border-radius: 15px; border: 1px solid rgba(255,255,255,0.1);">
+                <button class="btn-footer border-0 bg-transparent text-white"><i class="bi bi-box-arrow-up-right me-1"></i> Sage Record</button>
+                <button class="btn-footer border-0 px-3 py-1" style="background: #39FF14; border-radius: 20px; color: #004F24; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.2);"><i class="bi bi-link-45deg me-1"></i> Link Email</button>
+            </footer>
+        </main>
     </div>
-
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
-
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
 </div>
 
-<div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
-    <span class="dismiss">🗙</span>
-</div>
+@code {
+    private bool isExpanded = false;
+    private void ToggleSidebar() => isExpanded = !isExpanded;
+}
